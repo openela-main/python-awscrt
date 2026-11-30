@@ -3,7 +3,7 @@ Python bindings for the AWS Common Runtime}
 
 
 Name:           python-awscrt
-Version:        0.31.1
+Version:        0.38.1
 Release:        1%{?dist}
 
 Summary:        Python bindings for the AWS Common Runtime
@@ -16,14 +16,12 @@ URL:            https://github.com/awslabs/aws-crt-python
 
 Source0:        %{pypi_source awscrt}
 
-# two tests require internet connection, skip them
+# some tests require internet connection, skip them
 Patch0:         skip-tests-requiring-network.patch
 # skip SHA1 in test_crypto
 Patch1:         skip-SHA1-in-test_crypto.patch
 # websockets test fail fix
 Patch2:         websockets.patch
-# remove FIPS version check in s2n
-Patch3:         s2n-remove-fips-version-check.patch
 
 BuildRequires:  python%{python3_pkgversion}-devel
 BuildRequires:  gcc
@@ -48,6 +46,8 @@ Summary:        %{summary}
 %prep
 %autosetup -p1 -n awscrt-%{version}
 
+# skip websockets tests on i686
+python3 -c 'import websockets.asyncio' || rm -f test/test_websocket.py
 # relax version requirements
 sed -i -e 's/"setuptools>=75\.3\.1",/"setuptools",\n  "wheel",/' pyproject.toml
 # fix bdist_wheel import for setuptools 70.0.0+
@@ -71,7 +71,7 @@ export AWS_CRT_BUILD_USE_SYSTEM_LIBCRYPTO=1
 
 
 %check
-PYTHONPATH="%{buildroot}%{python3_sitearch}:%{buildroot}%{python3_sitelib}" %{python3} -m unittest
+%{py3_test_envvars} %{python3} -m unittest
 
 
 %files -n python%{python3_pkgversion}-awscrt -f %{pyproject_files}
@@ -79,6 +79,10 @@ PYTHONPATH="%{buildroot}%{python3_sitearch}:%{buildroot}%{python3_sitelib}" %{py
 
 
 %changelog
+* Thu Nov 19 2026 Kseniia Nivnia <knivnia@redhat.com> - 0.38.1-1
+- Update to 0.38.1
+  Resolves: RHEL-309368
+
 * Thu Apr 09 2026 Kseniia Nivnia <knivnia@redhat.com> - 0.31.1-1
 - Update to 0.31.1
   Resolves: RHEL-157871
