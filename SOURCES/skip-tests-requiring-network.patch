@@ -1,8 +1,8 @@
 diff --git a/test/test_aiohttp_client.py b/test/test_aiohttp_client.py
-index f3fa544..3b04218 100644
+index 653dedf..b878446 100644
 --- a/test/test_aiohttp_client.py
 +++ b/test/test_aiohttp_client.py
-@@ -288,6 +288,7 @@ class TestAsyncClient(NativeResourceTest):
+@@ -296,6 +296,7 @@ class TestAsyncClient(AsyncLocalServerTestBase):
  
          return connection
  
@@ -10,7 +10,7 @@ index f3fa544..3b04218 100644
      async def _test_h2_client(self):
          url = urlparse("https://d1cz66xoahf9cl.cloudfront.net/http_test_doc.txt")
          connection = await self._new_h2_client_connection(url)
-@@ -309,6 +310,7 @@ class TestAsyncClient(NativeResourceTest):
+@@ -317,6 +318,7 @@ class TestAsyncClient(AsyncLocalServerTestBase):
  
          await connection.close()
  
@@ -18,7 +18,7 @@ index f3fa544..3b04218 100644
      async def _test_h2_manual_write_exception(self):
          url = urlparse("https://d1cz66xoahf9cl.cloudfront.net/http_test_doc.txt")
          connection = await self._new_h2_client_connection(url)
-@@ -428,6 +430,7 @@ class TestAsyncClient(NativeResourceTest):
+@@ -436,6 +438,7 @@ class TestAsyncClient(AsyncLocalServerTestBase):
          finally:
              self._stop_server()
  
@@ -26,11 +26,19 @@ index f3fa544..3b04218 100644
      async def _test_cross_thread_http2_client(self):
          """Test using an HTTP/2 client from a different thread/event loop."""
          url = urlparse("https://d1cz66xoahf9cl.cloudfront.net/http_test_doc.txt")
+@@ -969,6 +972,7 @@ class AIOHttp2RemoteEndStreamTest(AsyncMockServerTestBase):
+ 
+         await connection.close()
+ 
++    @unittest.skip("Requires network")
+     def test_h2_remote_end_stream_ordering(self):
+         """Test callback ordering with early server response"""
+         asyncio.run(self._test_h2_remote_end_stream_ordering())
 diff --git a/test/test_http_client.py b/test/test_http_client.py
-index 6aa9917..ad4b700 100644
+index a03546b..7f8f4d7 100644
 --- a/test/test_http_client.py
 +++ b/test/test_http_client.py
-@@ -354,6 +354,7 @@ class TestClient(NativeResourceTest):
+@@ -360,6 +360,7 @@ class TestClient(LocalServerTestBase):
                                                        tls_connection_options=tls_conn_opt)
          return connection_future.result(self.timeout)
  
@@ -38,7 +46,7 @@ index 6aa9917..ad4b700 100644
      def test_h2_client(self):
          url = urlparse("https://d1cz66xoahf9cl.cloudfront.net/http_test_doc.txt")
          connection = self._new_h2_client_connection(url)
-@@ -376,6 +377,7 @@ class TestClient(NativeResourceTest):
+@@ -382,6 +383,7 @@ class TestClient(LocalServerTestBase):
  
          self.assertEqual(None, connection.close().exception(self.timeout))
  
@@ -46,3 +54,11 @@ index 6aa9917..ad4b700 100644
      def test_h2_manual_write_exception(self):
          url = urlparse("https://d1cz66xoahf9cl.cloudfront.net/http_test_doc.txt")
          connection = self._new_h2_client_connection(url)
+@@ -908,6 +910,7 @@ class Http2RemoteEndStreamTest(MockServerTestBase):
+     """Test suite for HTTP/2 on_h2_remote_end_stream callback"""
+     timeout = 10  # seconds
+ 
++    @unittest.skip("Requires network")
+     def test_h2_remote_end_stream_ordering(self):
+         """Test that on_h2_remote_end_stream fires before on_complete when server finishes first"""
+         connection = self._new_mock_h2_connection()
